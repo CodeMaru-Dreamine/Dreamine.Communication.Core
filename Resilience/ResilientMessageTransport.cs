@@ -24,6 +24,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
     private Task? _resilienceLoopTask;
     private int _manualDisconnectRequested = 1;
     private int _resilienceLoopRequested;
+    private int _disposeGuard;   // Interlocked: 0 = live, 1 = disposed
     private bool _disposed;
     private ConnectionState _lastNotifiedState = ConnectionState.Disconnected;
 
@@ -260,7 +261,8 @@ public sealed class ResilientMessageTransport : IMessageTransport
     /// </summary>
     public async ValueTask DisposeAsync()
     {
-        if (_disposed)
+        // Interlocked guard prevents concurrent double-dispose.
+        if (Interlocked.CompareExchange(ref _disposeGuard, 1, 0) != 0)
         {
             return;
         }

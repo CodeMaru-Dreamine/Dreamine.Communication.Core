@@ -18,6 +18,13 @@ public sealed class TransportMessageBusAdapter : IMessageBus
     private readonly ConcurrentDictionary<string, List<Func<MessageEnvelope, CancellationToken, Task>>> _handlers = new();
 
     /// <summary>
+    /// Gets or sets the action invoked when a message handler throws an unexpected exception.
+    /// Defaults to null (silent). Assign a logging callback to observe failures.
+    /// 메시지 핸들러가 예외를 던질 때 호출되는 액션입니다. null이면 무음 처리됩니다.
+    /// </summary>
+    public Action<Exception, string>? OnHandlerError { get; set; }
+
+    /// <summary>
     /// TransportMessageBusAdapter 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="transport">내부에서 사용할 메시지 전송 계층입니다.</param>
@@ -125,10 +132,13 @@ public sealed class TransportMessageBusAdapter : IMessageBus
                 await handler(message, CancellationToken.None).ConfigureAwait(false);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Event dispatchers cannot observe async-void exceptions. Keep handler
-            // failures from escaping onto the ThreadPool unhandled-exception path.
+            // Event dispatchers cannot propagate async-void exceptions.
+            // Delegate to caller-supplied handler so failures are observable.
+            // 이벤트 디스패처는 async void 예외를 전파할 수 없습니다.
+            // 호출자가 OnHandlerError를 설정하면 실패를 관찰할 수 있습니다.
+            OnHandlerError?.Invoke(ex, message.Route);
         }
     }
 }
