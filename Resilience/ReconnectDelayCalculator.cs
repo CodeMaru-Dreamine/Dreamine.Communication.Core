@@ -3,14 +3,14 @@ using Dreamine.Communication.Abstractions.Options;
 namespace Dreamine.Communication.Core.Resilience;
 
 /// <summary>
-/// \brief 재연결 시도 간 대기 시간을 계산합니다.
+/// 재연결 시도 간 대기 시간을 계산합니다.
 /// </summary>
 public sealed class ReconnectDelayCalculator
 {
     private readonly ReconnectPolicy _policy;
 
     /// <summary>
-    /// \brief ReconnectDelayCalculator 클래스의 새 인스턴스를 초기화합니다.
+    /// ReconnectDelayCalculator 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="policy">재연결 정책입니다.</param>
     public ReconnectDelayCalculator(ReconnectPolicy? policy = null)
@@ -19,7 +19,7 @@ public sealed class ReconnectDelayCalculator
     }
 
     /// <summary>
-    /// \brief 재시도 횟수에 따른 대기 시간을 계산합니다.
+    /// 재시도 횟수에 따른 대기 시간을 계산합니다.
     /// </summary>
     /// <param name="attemptCount">재시도 횟수입니다. 1부터 시작합니다.</param>
     /// <returns>계산된 대기 시간입니다.</returns>

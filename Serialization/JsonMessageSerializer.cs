@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.Json;
 using Dreamine.Communication.Abstractions.Interfaces;
 using Dreamine.Communication.Abstractions.Models;
@@ -6,14 +6,14 @@ using Dreamine.Communication.Abstractions.Models;
 namespace Dreamine.Communication.Core.Serialization;
 
 /// <summary>
-/// \brief System.Text.Json 기반 MessageEnvelope 직렬화기입니다.
+/// System.Text.Json 기반 MessageEnvelope 직렬화기입니다.
 /// </summary>
 public sealed class JsonMessageSerializer : IMessageSerializer
 {
     private readonly JsonSerializerOptions _options;
 
     /// <summary>
-    /// \brief JsonMessageSerializer 클래스의 새 인스턴스를 초기화합니다.
+    /// JsonMessageSerializer 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     public JsonMessageSerializer()
     {
@@ -25,7 +25,7 @@ public sealed class JsonMessageSerializer : IMessageSerializer
     }
 
     /// <summary>
-    /// \brief 지정한 JSON 옵션을 사용하여 JsonMessageSerializer 클래스의 새 인스턴스를 초기화합니다.
+    /// 지정한 JSON 옵션을 사용하여 JsonMessageSerializer 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="options">JSON 직렬화 옵션입니다.</param>
     public JsonMessageSerializer(JsonSerializerOptions options)
@@ -34,7 +34,7 @@ public sealed class JsonMessageSerializer : IMessageSerializer
     }
 
     /// <summary>
-    /// \brief 메시지를 바이트 배열로 직렬화합니다.
+    /// 메시지를 바이트 배열로 직렬화합니다.
     /// </summary>
     /// <param name="message">직렬화할 메시지입니다.</param>
     /// <returns>직렬화된 바이트 배열입니다.</returns>
@@ -45,7 +45,7 @@ public sealed class JsonMessageSerializer : IMessageSerializer
     }
 
     /// <summary>
-    /// \brief 바이트 배열을 메시지로 역직렬화합니다.
+    /// 바이트 배열을 메시지로 역직렬화합니다.
     /// </summary>
     /// <param name="data">역직렬화할 바이트 배열입니다.</param>
     /// <returns>역직렬화된 메시지입니다.</returns>

@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using Dreamine.Communication.Abstractions.Interfaces;
 using Dreamine.Communication.Abstractions.Models;
@@ -6,7 +6,7 @@ using Dreamine.Communication.Abstractions.Models;
 namespace Dreamine.Communication.Core.Protocols;
 
 /// <summary>
-/// \brief 스키마가 고정되지 않은 외부 JSON 데이터를 MessageEnvelope로 감싸는 프로토콜 어댑터입니다.
+/// 스키마가 고정되지 않은 외부 JSON 데이터를 MessageEnvelope로 감싸는 프로토콜 어댑터입니다.
 /// </summary>
 public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
 {
@@ -15,7 +15,7 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
     private readonly string _defaultName;
 
     /// <summary>
-    /// \brief RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
+    /// RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     public RawJsonProtocolAdapter()
         : this(new RawJsonProtocolOptions())
@@ -23,7 +23,7 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
     }
 
     /// <summary>
-    /// \brief RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
+    /// RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="defaultRoute">라우트 추출에 실패했을 때 사용할 기본 Route입니다.</param>
     /// <param name="defaultName">이름 추출에 실패했을 때 사용할 기본 Name입니다.</param>
@@ -37,7 +37,7 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
     }
 
     /// <summary>
-    /// \brief RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
+    /// RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="encoding">외부 Raw JSON 송수신 문자열 인코딩입니다.</param>
     /// <param name="defaultRoute">라우트 추출에 실패했을 때 사용할 기본 Route입니다.</param>
@@ -56,7 +56,7 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
     }
 
     /// <summary>
-    /// \brief RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
+    /// RawJsonProtocolAdapter 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="options">Raw JSON 프로토콜 어댑터 설정입니다.</param>
     public RawJsonProtocolAdapter(RawJsonProtocolOptions options)
@@ -72,12 +72,12 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
     }
 
     /// <summary>
-    /// \brief Decode된 JSON Payload를 Dreamine 내부 표준 UTF-8 Payload로 정규화할지 여부입니다.
+    /// Decode된 JSON Payload를 Dreamine 내부 표준 UTF-8 Payload로 정규화할지 여부입니다.
     /// </summary>
     public bool NormalizePayloadToUtf8 { get; }
 
     /// <summary>
-    /// \brief 원시 JSON 데이터를 MessageEnvelope로 변환합니다.
+    /// 원시 JSON 데이터를 MessageEnvelope로 변환합니다.
     /// </summary>
     /// <param name="payload">수신된 JSON 데이터입니다.</param>
     /// <returns>Dreamine 내부 표준 메시지입니다.</returns>
@@ -86,11 +86,14 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
         ArgumentNullException.ThrowIfNull(payload);
 
         var json = _encoding.GetString(payload);
+        string route;
+        string name;
 
-        using var document = JsonDocument.Parse(json);
-        var root = document.RootElement;
+        using (var document = JsonDocument.Parse(json))
+        {
+            var root = document.RootElement;
 
-        var route = TryGetString(root, "route")
+            route = TryGetString(root, "route")
                     ?? TryGetString(root, "Route")
                     ?? TryGetString(root, "routingKey")
                     ?? TryGetString(root, "topic")
@@ -98,11 +101,12 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
                     ?? TryGetString(root, "cmd")
                     ?? _defaultRoute;
 
-        var name = TryGetString(root, "name")
+            name = TryGetString(root, "name")
                    ?? TryGetString(root, "Name")
                    ?? TryGetString(root, "type")
                    ?? TryGetString(root, "cmd")
                    ?? _defaultName;
+        }
 
         return new MessageEnvelope
         {
@@ -121,7 +125,7 @@ public sealed class RawJsonProtocolAdapter : IMessageProtocolAdapter
     }
 
     /// <summary>
-    /// \brief MessageEnvelope를 외부 JSON 송신 데이터로 변환합니다.
+    /// MessageEnvelope를 외부 JSON 송신 데이터로 변환합니다.
     /// </summary>
     /// <param name="message">송신할 MessageEnvelope입니다.</param>
     /// <returns>송신할 JSON 데이터입니다.</returns>

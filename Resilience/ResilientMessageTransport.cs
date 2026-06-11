@@ -7,7 +7,7 @@ using Dreamine.Communication.Core.Queues;
 namespace Dreamine.Communication.Core.Resilience;
 
 /// <summary>
-/// \brief IMessageTransport에 재연결 및 송신 큐 기능을 추가하는 Decorator입니다.
+/// IMessageTransport에 재연결 및 송신 큐 기능을 추가하는 Decorator입니다.
 /// </summary>
 public sealed class ResilientMessageTransport : IMessageTransport
 {
@@ -21,13 +21,13 @@ public sealed class ResilientMessageTransport : IMessageTransport
 
     private CancellationTokenSource _lifetimeCts = new();
     private Task? _resilienceLoopTask;
-    private bool _manualDisconnectRequested = true;
-    private bool _resilienceLoopRequested;
+    private int _manualDisconnectRequested = 1;
+    private int _resilienceLoopRequested;
     private bool _disposed;
     private ConnectionState _lastNotifiedState = ConnectionState.Disconnected;
 
     /// <summary>
-    /// \brief ResilientMessageTransport 클래스의 새 인스턴스를 초기화합니다.
+    /// ResilientMessageTransport 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="innerTransport">실제 메시지 전송 계층입니다.</param>
     /// <param name="reconnectPolicy">재연결 정책입니다.</param>
@@ -50,27 +50,27 @@ public sealed class ResilientMessageTransport : IMessageTransport
     }
 
     /// <summary>
-    /// \brief 메시지를 수신했을 때 발생합니다.
+    /// 메시지를 수신했을 때 발생합니다.
     /// </summary>
     public event EventHandler<MessageEnvelope>? MessageReceived;
 
     /// <summary>
-    /// \brief ResilientMessageTransport 기준의 유효 연결 상태가 변경될 때 발생합니다.
+    /// ResilientMessageTransport 기준의 유효 연결 상태가 변경될 때 발생합니다.
     /// </summary>
     public event EventHandler<ConnectionState>? StateChanged;
 
     /// <summary>
-    /// \brief 송신 큐 개수가 변경될 때 발생합니다.
+    /// 송신 큐 개수가 변경될 때 발생합니다.
     /// </summary>
     public event EventHandler<int>? QueueCountChanged;
 
     /// <summary>
-    /// \brief 전송 방식 종류를 가져옵니다.
+    /// 전송 방식 종류를 가져옵니다.
     /// </summary>
     public TransportKind Kind => _innerTransport.Kind;
 
     /// <summary>
-    /// \brief 현재 연결 상태를 가져옵니다.
+    /// 현재 연결 상태를 가져옵니다.
     /// </summary>
     public ConnectionState State
     {
@@ -82,8 +82,8 @@ public sealed class ResilientMessageTransport : IMessageTransport
             }
 
             if (_reconnectPolicy.Enabled &&
-                !_manualDisconnectRequested &&
-                _resilienceLoopRequested)
+                !IsManualDisconnectRequested &&
+                IsResilienceLoopRequested)
             {
                 return ConnectionState.Connecting;
             }
@@ -93,19 +93,19 @@ public sealed class ResilientMessageTransport : IMessageTransport
     }
 
     /// <summary>
-    /// \brief 송신 큐에 저장된 메시지 개수를 가져옵니다.
+    /// 송신 큐에 저장된 메시지 개수를 가져옵니다.
     /// </summary>
     public int QueuedMessageCount => _outboundQueue.Count;
 
     /// <summary>
-    /// \brief 내부 Transport 연결을 시작합니다.
+    /// 내부 Transport 연결을 시작합니다.
     /// </summary>
     /// <param name="cancellationToken">취소 토큰입니다.</param>
     public async Task ConnectAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
 
-        _manualDisconnectRequested = false;
+        SetManualDisconnectRequested(false);
         EnsureResilienceLoopStarted();
         NotifyStateChangedIfNeeded();
 
@@ -134,15 +134,15 @@ public sealed class ResilientMessageTransport : IMessageTransport
     }
 
     /// <summary>
-    /// \brief 내부 Transport 연결을 종료합니다.
+    /// 내부 Transport 연결을 종료합니다.
     /// </summary>
     /// <param name="cancellationToken">취소 토큰입니다.</param>
     public async Task DisconnectAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
 
-        _manualDisconnectRequested = true;
-        _resilienceLoopRequested = false;
+        SetManualDisconnectRequested(true);
+        SetResilienceLoopRequested(false);
         NotifyStateChangedIfNeeded();
 
         await _innerTransport.DisconnectAsync(cancellationToken).ConfigureAwait(false);
@@ -150,7 +150,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
     }
 
     /// <summary>
-    /// \brief 메시지를 전송합니다.
+    /// 메시지를 전송합니다.
     /// </summary>
     /// <param name="message">전송할 메시지입니다.</param>
     /// <param name="cancellationToken">취소 토큰입니다.</param>
@@ -161,7 +161,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
         ArgumentNullException.ThrowIfNull(message);
         ThrowIfDisposed();
 
-        _manualDisconnectRequested = false;
+        SetManualDisconnectRequested(false);
 
         if (IsOperationalState(_innerTransport.State))
         {
@@ -186,7 +186,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
     }
 
     /// <summary>
-    /// \brief 송신 큐를 즉시 비웁니다.
+    /// 송신 큐를 즉시 비웁니다.
     /// </summary>
     /// <param name="cancellationToken">취소 토큰입니다.</param>
     public async Task FlushQueueAsync(CancellationToken cancellationToken = default)
@@ -255,7 +255,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
     }
 
     /// <summary>
-    /// \brief 리소스를 비동기로 해제합니다.
+    /// 리소스를 비동기로 해제합니다.
     /// </summary>
     public async ValueTask DisposeAsync()
     {
@@ -265,8 +265,8 @@ public sealed class ResilientMessageTransport : IMessageTransport
         }
 
         _disposed = true;
-        _manualDisconnectRequested = true;
-        _resilienceLoopRequested = false;
+        SetManualDisconnectRequested(true);
+        SetResilienceLoopRequested(false);
 
         _innerTransport.MessageReceived -= OnInnerMessageReceived;
 
@@ -353,7 +353,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
                 return;
             }
 
-            _resilienceLoopRequested = true;
+            SetResilienceLoopRequested(true);
 
             if (_resilienceLoopTask is { IsCompleted: false })
             {
@@ -380,7 +380,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
         {
             NotifyStateChangedIfNeeded();
 
-            if (_manualDisconnectRequested)
+            if (IsManualDisconnectRequested)
             {
                 await DelaySafelyAsync(
                     _reconnectPolicy.WatchInterval,
@@ -458,6 +458,22 @@ public sealed class ResilientMessageTransport : IMessageTransport
     private static bool IsOperationalState(ConnectionState state)
     {
         return state is ConnectionState.Connected or ConnectionState.Listening;
+    }
+
+    private bool IsManualDisconnectRequested =>
+        Volatile.Read(ref _manualDisconnectRequested) != 0;
+
+    private bool IsResilienceLoopRequested =>
+        Volatile.Read(ref _resilienceLoopRequested) != 0;
+
+    private void SetManualDisconnectRequested(bool value)
+    {
+        Interlocked.Exchange(ref _manualDisconnectRequested, value ? 1 : 0);
+    }
+
+    private void SetResilienceLoopRequested(bool value)
+    {
+        Interlocked.Exchange(ref _resilienceLoopRequested, value ? 1 : 0);
     }
 
     private static async Task DelaySafelyAsync(

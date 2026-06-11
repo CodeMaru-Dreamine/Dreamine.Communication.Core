@@ -1,9 +1,9 @@
-﻿using System.Buffers;
+using System.Buffers;
 
 namespace Dreamine.Communication.Core.Framing;
 
 /// <summary>
-/// \brief 수신 가능한 바이트를 즉시 하나의 메시지 프레임으로 처리하는 Raw 프레임 코덱입니다.
+/// 수신 가능한 바이트를 즉시 하나의 메시지 프레임으로 처리하는 Raw 프레임 코덱입니다.
 /// </summary>
 /// <remarks>
 /// TCP는 메시지 경계가 없는 스트림 기반 프로토콜입니다.
@@ -15,7 +15,7 @@ public sealed class RawAvailableMessageFrameCodec : IMessageFrameCodec
     private readonly int _bufferSize;
 
     /// <summary>
-    /// \brief RawAvailableMessageFrameCodec 클래스의 새 인스턴스를 초기화합니다.
+    /// RawAvailableMessageFrameCodec 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     public RawAvailableMessageFrameCodec()
         : this(8192)
@@ -23,7 +23,7 @@ public sealed class RawAvailableMessageFrameCodec : IMessageFrameCodec
     }
 
     /// <summary>
-    /// \brief RawAvailableMessageFrameCodec 클래스의 새 인스턴스를 초기화합니다.
+    /// RawAvailableMessageFrameCodec 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="bufferSize">1회 수신 버퍼 크기입니다.</param>
     public RawAvailableMessageFrameCodec(int bufferSize)
@@ -37,7 +37,7 @@ public sealed class RawAvailableMessageFrameCodec : IMessageFrameCodec
     }
 
     /// <summary>
-    /// \brief 메시지 프레임을 스트림에 기록합니다.
+    /// 메시지 프레임을 스트림에 기록합니다.
     /// </summary>
     /// <param name="stream">대상 스트림입니다.</param>
     /// <param name="payload">기록할 메시지 데이터입니다.</param>
@@ -55,7 +55,7 @@ public sealed class RawAvailableMessageFrameCodec : IMessageFrameCodec
     }
 
     /// <summary>
-    /// \brief 스트림에서 현재 수신 가능한 데이터를 하나의 메시지로 읽습니다.
+    /// 스트림에서 현재 수신 가능한 데이터를 하나의 메시지로 읽습니다.
     /// </summary>
     /// <param name="stream">대상 스트림입니다.</param>
     /// <param name="cancellationToken">취소 토큰입니다.</param>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
@@ -10,24 +10,24 @@ using Dreamine.Communication.Abstractions.Models;
 namespace Dreamine.Communication.Core.Buses;
 
 /// <summary>
-/// \brief 메모리 내부에서 메시지를 발행하고 구독하는 메시지 버스입니다.
+/// 메모리 내부에서 메시지를 발행하고 구독하는 메시지 버스입니다.
 /// </summary>
 public sealed class InMemoryMessageBus : IMessageBus
 {
     private readonly ConcurrentDictionary<string, List<Func<MessageEnvelope, CancellationToken, Task>>> _handlers = new();
 
     /// <summary>
-    /// \brief 메시지 버스의 현재 연결 상태를 가져옵니다.
+    /// 메시지 버스의 현재 연결 상태를 가져옵니다.
     /// </summary>
     public ConnectionState State { get; private set; } = ConnectionState.Disconnected;
 
     /// <summary>
-    /// \brief 메시지 버스 종류를 가져옵니다.
+    /// 메시지 버스 종류를 가져옵니다.
     /// </summary>
     public TransportKind Kind => TransportKind.InMemory;
 
     /// <summary>
-    /// \brief 메시지 버스에 연결합니다.
+    /// 메시지 버스에 연결합니다.
     /// </summary>
     /// <param name="cancellationToken">취소 토큰입니다.</param>
     public Task ConnectAsync(CancellationToken cancellationToken = default)
@@ -38,7 +38,7 @@ public sealed class InMemoryMessageBus : IMessageBus
     }
 
     /// <summary>
-    /// \brief 메시지를 발행합니다.
+    /// 메시지를 발행합니다.
     /// </summary>
     /// <param name="message">발행할 메시지입니다.</param>
     /// <param name="cancellationToken">취소 토큰입니다.</param>
@@ -73,7 +73,7 @@ public sealed class InMemoryMessageBus : IMessageBus
     }
 
     /// <summary>
-    /// \brief 지정한 라우트의 메시지를 구독합니다.
+    /// 지정한 라우트의 메시지를 구독합니다.
     /// </summary>
     /// <param name="route">구독할 라우트입니다.</param>
     /// <param name="handler">메시지 처리기입니다.</param>
@@ -100,7 +100,7 @@ public sealed class InMemoryMessageBus : IMessageBus
     }
 
     /// <summary>
-    /// \brief 메시지 버스 연결을 해제합니다.
+    /// 메시지 버스 연결을 해제합니다.
     /// </summary>
     /// <param name="cancellationToken">취소 토큰입니다.</param>
     public Task DisconnectAsync(CancellationToken cancellationToken = default)
@@ -111,7 +111,7 @@ public sealed class InMemoryMessageBus : IMessageBus
     }
 
     /// <summary>
-    /// \brief 메시지 버스 리소스를 비동기로 해제합니다.
+    /// 메시지 버스 리소스를 비동기로 해제합니다.
     /// </summary>
     public ValueTask DisposeAsync()
     {

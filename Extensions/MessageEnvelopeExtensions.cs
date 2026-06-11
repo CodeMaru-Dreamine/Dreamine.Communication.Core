@@ -1,15 +1,15 @@
-﻿using System.Text;
+using System.Text;
 using Dreamine.Communication.Abstractions.Models;
 
 namespace Dreamine.Communication.Core.Extensions;
 
 /// <summary>
-/// \brief MessageEnvelope 편의 기능을 제공합니다.
+/// MessageEnvelope 편의 기능을 제공합니다.
 /// </summary>
 public static class MessageEnvelopeExtensions
 {
     /// <summary>
-    /// \brief Payload를 UTF-8 문자열로 변환합니다.
+    /// Payload를 UTF-8 문자열로 변환합니다.
     /// </summary>
     /// <param name="message">대상 메시지입니다.</param>
     /// <returns>Payload 문자열입니다.</returns>
@@ -20,7 +20,7 @@ public static class MessageEnvelopeExtensions
     }
 
     /// <summary>
-    /// \brief 문자열 Payload를 가진 MessageEnvelope를 생성합니다.
+    /// 문자열 Payload를 가진 MessageEnvelope를 생성합니다.
     /// </summary>
     /// <param name="route">메시지 라우트입니다.</param>
     /// <param name="name">메시지 이름입니다.</param>
