@@ -18,6 +18,7 @@ public sealed class ResilientMessageTransport : IMessageTransport
     private readonly ReconnectDelayCalculator _delayCalculator;
     private readonly SemaphoreSlim _flushLock = new(1, 1);
     private readonly object _loopSync = new();
+    private readonly object _notifySync = new();
 
     private CancellationTokenSource _lifetimeCts = new();
     private Task? _resilienceLoopTask;
@@ -503,14 +504,20 @@ public sealed class ResilientMessageTransport : IMessageTransport
     private void NotifyStateChangedIfNeeded()
     {
         var currentState = State;
+        EventHandler<ConnectionState>? handler;
 
-        if (_lastNotifiedState == currentState)
+        lock (_notifySync)
         {
-            return;
+            if (_lastNotifiedState == currentState)
+            {
+                return;
+            }
+
+            _lastNotifiedState = currentState;
+            handler = StateChanged;
         }
 
-        _lastNotifiedState = currentState;
-        StateChanged?.Invoke(this, currentState);
+        handler?.Invoke(this, currentState);
     }
 
     private void NotifyQueueCountChanged()
