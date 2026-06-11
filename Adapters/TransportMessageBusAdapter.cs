@@ -12,7 +12,7 @@ namespace Dreamine.Communication.Core.Adapters;
 /// <summary>
 /// IMessageTransport를 IMessageBus 형태로 사용하는 어댑터입니다.
 /// </summary>
-public sealed class TransportMessageBusAdapter : IMessageBus
+public sealed class TransportMessageBusAdapter : IMessageBus, IDisposable
 {
     private readonly IMessageTransport _transport;
     private readonly ConcurrentDictionary<string, List<Func<MessageEnvelope, CancellationToken, Task>>> _handlers = new();
@@ -100,6 +100,16 @@ public sealed class TransportMessageBusAdapter : IMessageBus
     public Task DisconnectAsync(CancellationToken cancellationToken = default)
     {
         return _transport.DisconnectAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// 어댑터와 내부 Transport 리소스를 해제합니다. <c>await using</c>을 권장합니다.
+    /// 동기 Dispose는 Transport의 비동기 해제를 fire-and-forget으로 처리합니다.
+    /// </summary>
+    public void Dispose()
+    {
+        _transport.MessageReceived -= OnMessageReceived;
+        _ = _transport.DisposeAsync().AsTask();
     }
 
     /// <summary>
